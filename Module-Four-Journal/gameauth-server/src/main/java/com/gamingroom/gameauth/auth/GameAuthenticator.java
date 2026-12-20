@@ -1,0 +1,37 @@
+package com.gamingroom.gameauth.auth;
+
+
+import io.dropwizard.auth.AuthenticationException;
+import io.dropwizard.auth.Authenticator;
+import io.dropwizard.auth.basic.BasicCredentials;
+ 
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+ 
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
+ 
+public class GameAuthenticator implements Authenticator<BasicCredentials, GameUser> 
+{
+		
+	private static final Map<String, Set<String>> VALID_USERS = ImmutableMap.of(
+        "guest", ImmutableSet.of(),
+        "user", ImmutableSet.of("USER"),
+        "player", ImmutableSet.of("PLAYER"),
+        "admin", ImmutableSet.of("ADMIN", "USER")
+    );
+ 
+    @Override
+    public Optional<GameUser> authenticate(BasicCredentials credentials) throws AuthenticationException 
+    {
+        if (VALID_USERS.containsKey(credentials.getUsername()) && "password".equals(credentials.getPassword())) 
+        {
+            // username and password are valid, so create a new GameUser with that
+            // username and the roles assigned to it in VALID_USERS
+            return Optional.of(new GameUser(credentials.getUsername(), VALID_USERS.get(credentials.getUsername())));
+
+        }
+        return Optional.empty();
+    }
+}
